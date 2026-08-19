@@ -1,183 +1,189 @@
 # AI Customer Support Ticket System
 
-An AI-powered customer support ticket management system built with **Django REST Framework, PostgreSQL, React, JWT authentication, and Google Gemini**.
+An AI-assisted customer support platform for creating, classifying, assigning, and resolving tickets. The application uses Django REST Framework for the API and React for the web interface. Google Gemini classifies new tickets by category and priority.
 
-The system allows customers to create support tickets, agents to manage and respond to tickets, and administrators to monitor and manage the overall support workflow. Google Gemini is used to automatically classify tickets based on their category and priority.
+## Technology Stack
 
----
+- **Backend:** Django, Django REST Framework, PostgreSQL
+- **Frontend:** React, Vite, React Router, Axios
+- **Authentication:** JWT access and refresh tokens
+- **AI classification:** Google Gemini
 
 ## Features
 
-### Authentication & Authorization
+### Authentication and roles
 
-- User registration
-- JWT-based authentication
+- User registration and JWT login
 - Access and refresh tokens
-- Role-based access control
-- Three user roles:
-  - USER
-  - AGENT
-  - ADMIN
+- Role-based permissions for `USER`, `AGENT`, and `ADMIN`
+- Django admin interface for administrators
 
-### Ticket Management
+### Ticket management
 
-- Create tickets
-- View tickets
-- Update tickets
-- Delete tickets
+- Create, view, update, and delete tickets
+- Automatic category and priority classification
 - Assign tickets to agents
+- Search and filter by status, priority, and category
 - Role-based ticket visibility
-- Ticket search
-- Ticket filtering
+- Messages attached to tickets
+- Admin dashboard, open queue, and agent workload views
 
-### Ticket Workflow
-
-Tickets follow the workflow:
+### Ticket lifecycle
 
 ```text
-OPEN
-  ↓
-IN_PROGRESS
-  ↓
-WAITING_FOR_CUSTOMER
-  ↓
-RESOLVED
-  ↓
-CLOSED
+OPEN -> IN_PROGRESS -> WAITING_FOR_CUSTOMER -> RESOLVED -> CLOSED
 ```
 
-### Requirements
+Valid transitions are enforced by the API. Tickets can also move from `IN_PROGRESS` directly to `RESOLVED`, and from `WAITING_FOR_CUSTOMER` back to `IN_PROGRESS`.
 
-Before running the project, install:
+## Prerequisites
 
-Python 3.x
-PostgreSQL
-Node.js and npm
-Git
+Install the following before starting:
 
-You also need a Google Gemini API key for the AI classification feature.
+- Python 3.x
+- PostgreSQL
+- Node.js and npm
+- Git
+- A Google Gemini API key
 
-### Setup Instructions
-1. Clone the Repository
+## Installation
+
+### 1. Clone the repository
+
+```bash
 git clone <GITHUB_REPOSITORY_URL>
 cd <PROJECT_FOLDER>
-Backend Setup
-2. Navigate to the Backend
+```
+
+### 2. Set up the backend
+
+Create and activate a virtual environment from the project root:
+
+```bash
 cd backend
-3. Create a Virtual Environment
 python -m venv venv
-4. Activate the Virtual Environment
+```
 
-Windows:
+Windows PowerShell:
 
-venv\Scripts\activate
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
-Linux / macOS:
+Linux or macOS:
 
+```bash
 source venv/bin/activate
-5. Install Dependencies
-pip install -r requirements.txt
-6. Configure Environment Variables
+```
 
-Create a .env file inside the backend directory.
+The repository does not currently include a `requirements.txt` file. Install the backend dependencies with:
 
+```bash
+pip install django djangorestframework djangorestframework-simplejwt psycopg2-binary django-cors-headers python-dotenv google-generativeai
+```
+
+### 3. Configure environment variables
+
+Create `backend/.env`:
+
+```dotenv
 SECRET_KEY=your_django_secret_key
-DEBUG=True
-
 DB_NAME=your_database_name
 DB_USER=your_database_user
 DB_PASSWORD=your_database_password
 DB_HOST=localhost
 DB_PORT=5432
-
 GEMINI_API_KEY=your_gemini_api_key
+```
 
-Replace the values with your local PostgreSQL credentials and Gemini API key.
+Replace the placeholder values with your local PostgreSQL credentials and Gemini API key. Keep `.env` private and do not commit it.
 
+### 4. Create the PostgreSQL database
 
+With PostgreSQL running, create a database matching `DB_NAME`:
 
-7. Create the PostgreSQL Database
-
-Create a PostgreSQL database with the same name specified in your .env file.
-
-For example:
-
+```sql
 CREATE DATABASE your_database_name;
+```
 
-Make sure PostgreSQL is running before starting the Django server.
+### 5. Run migrations and create an administrator
 
-8. Apply Database Migrations
+From the `backend` directory:
 
-From the backend directory:
-
+```bash
 python manage.py makemigrations
 python manage.py migrate
-9. Create a Django Superuser
 python manage.py createsuperuser
+```
 
-Follow the prompts to create the administrator account.
+### 6. Set up the frontend
 
-10. Start the Backend Server
-python manage.py runserver
+Open a second terminal and run:
 
-The backend will normally be available at:
-
-http://127.0.0.1:8000/
-
-The Django admin dashboard is available at:
-
-http://127.0.0.1:8000/admin/
-Frontend Setup
-11. Open a New Terminal
-
-Keep the Django server running and open another terminal.
-
-Navigate to the frontend directory:
-
+```bash
 cd frontend
-12. Install Node Dependencies
 npm install
-13. Start the Frontend
-npm run dev
+```
 
-The frontend will normally be available at:
+## Running the application
 
-http://localhost:5173/
-Running the Project
+Keep both processes running in separate terminals.
 
-You need two terminals running simultaneously.
+**Terminal 1: backend**
 
-Terminal 1 — Backend
+```bash
 cd backend
-venv\Scripts\activate
+# Activate venv first if it is not already active
 python manage.py runserver
-Terminal 2 — Frontend
+```
+
+**Terminal 2: frontend**
+
+```bash
 cd frontend
 npm run dev
+```
 
-Then open the frontend URL shown by Vite, usually:
+Open the URL printed by Vite, normally [http://localhost:5173](http://localhost:5173). The API is available at [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/) and the Django admin is at [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/).
 
-http://localhost:5173/
-Project Structure
-project/
-│
+## API overview
+
+All API routes are under `/api/` and require JWT authentication unless noted otherwise.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/register/` | Register a user |
+| `POST` | `/api/login/` | Obtain access and refresh tokens |
+| `POST` | `/api/token/refresh/` | Refresh an access token |
+| `GET`, `POST` | `/api/tickets/` | List or create tickets |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/api/tickets/<id>/` | Manage one ticket |
+| `POST` | `/api/tickets/<id>/assign/` | Assign a ticket to an agent; admin only |
+| `POST` | `/api/tickets/<id>/change_status/` | Change a ticket status |
+| `GET` | `/api/tickets/open_queue/` | View unassigned open tickets; admin only |
+| `GET` | `/api/tickets/dashboard/` | View ticket counts; admin only |
+| `GET` | `/api/tickets/workload/` | View agent workloads; admin only |
+| `GET`, `POST` | `/api/messages/` | List or create ticket messages |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/skills/` | Manage agent skills; admin only |
+
+Ticket list requests support these query parameters: `status`, `priority`, `category`, and `search`.
+
+## Project structure
+
+```text
+customer-ticket-system/
 ├── backend/
 │   ├── manage.py
-│   ├── .env
-│   ├── requirements.txt
-│   └── ...
-│
+│   ├── config/                 # Django project configuration
+│   └── tickets/                # Models, API views, serializers, and services
 ├── frontend/
 │   ├── package.json
-│   ├── src/
-│   └── ...
-│
+│   └── src/                    # React components, pages, API client, and styles
 └── README.md
-Important Notes
-PostgreSQL must be installed and running.
-The backend and frontend must both be running for the application to work correctly.
-Keep API keys and database credentials inside .env.
-Do not upload .env to GitHub.
-If you modify the Django models, run:
-python manage.py makemigrations
-python manage.py migrate
+```
+
+## Development notes
+
+- PostgreSQL must be running before the Django server starts.
+- The backend and frontend must both be running to use the full application.
+- Run `python manage.py makemigrations` and `python manage.py migrate` after changing Django models.
+- Run `npm run lint` to check frontend code and `npm run build` to create a production frontend build.

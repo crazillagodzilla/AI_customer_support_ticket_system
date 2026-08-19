@@ -1,0 +1,43 @@
+.auth-footer {
+  margin-top: var(--space-6);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.auth-footer-link {
+  color: var(--primary);
+  font-weight: 600;
+  transition: color var(--transition-fast);
+}
+
+.auth-footer-link:hover {
+  color: var(--primary-dark);
+}
+
+.auth-form-card--register {
+  max-width: 460px;
+}
+
+.auth-form-panel--register {
+  align-items: flex-start;
+  padding-top: var(--space-10);
+}
+
+@media (min-width: 901px) {
+  .auth-form-panel--register {
+    align-items: center;
+    padding-top: var(--space-8);
+  }
+}
+
+.form-group input.field-error {
+  border-color: var(--danger);
+}
+
+.form-field-error {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--danger);
+  font-weight: 500;
+}

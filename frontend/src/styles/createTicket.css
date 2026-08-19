@@ -1,0 +1,52 @@
+/* Create Ticket page */
+
+.create-ticket-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.create-ticket-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-sm);
+}
+
+.create-ticket-card .form-container h1 {
+  margin-bottom: var(--space-2);
+}
+
+.create-ticket-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.create-ticket-actions .form-button {
+  flex: 1;
+  margin-top: 0;
+}
+
+.create-ticket-actions .btn-secondary {
+  flex: 0;
+}
+
+@media (max-width: 480px) {
+  .create-ticket-page {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .create-ticket-card {
+    padding: var(--space-6);
+  }
+
+  .create-ticket-actions {
+    flex-direction: column;
+  }
+
+  .create-ticket-actions .btn-secondary {
+    flex: 1;
+  }
+}

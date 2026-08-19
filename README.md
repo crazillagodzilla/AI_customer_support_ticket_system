@@ -44,8 +44,9 @@ WAITING_FOR_CUSTOMER
 RESOLVED
   ↓
 CLOSED
+```
 
-Requirements
+### Requirements
 
 Before running the project, install:
 
@@ -56,7 +57,7 @@ Git
 
 You also need a Google Gemini API key for the AI classification feature.
 
-Setup Instructions
+### Setup Instructions
 1. Clone the Repository
 git clone <GITHUB_REPOSITORY_URL>
 cd <PROJECT_FOLDER>
